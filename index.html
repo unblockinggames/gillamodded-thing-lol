@@ -7,7 +7,7 @@
 html,body{margin:0;height:100%;background:var(--bg);color:var(--fg);font-family:system-ui,-apple-system,"Segoe UI",sans-serif;overflow:hidden}
 canvas{display:block}.card{background:var(--pn);border:1px solid rgba(107,211,58,.35);border-radius:12px;padding:10px 14px;font-size:13px;line-height:1.6}
 .card b{color:var(--ac)}kbd{background:rgba(255,255,255,.14);border-radius:4px;padding:1px 6px;font-family:inherit}
-#hud{position:fixed;left:12px;top:12px;pointer-events:none}#hint{position:fixed;left:50%;bottom:36px;transform:translateX(-50%);display:none;pointer-events:none}
+#hud,#hint{display:none!important}
 #start{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;background:rgba(8,11,15,.72);cursor:pointer;text-align:center}
 #start h1{margin:0 0 8px;font-size:40px;color:var(--ac)}#start p{margin:4px 0}
 #pc{position:fixed;inset:0;display:none;align-items:center;justify-content:center;background:rgba(0,0,0,.6)}
@@ -19,20 +19,19 @@ input[type=text]{background:#08120b;color:var(--fg);border:1px solid #2f5a39;bor
 .sw{width:30px;height:30px;border-radius:8px;border:2px solid #fff3;padding:0}
 </style>
 <style>
-#modMenu{position:fixed;z-index:9999;right:22px;top:50%;transform:translateY(-50%);width:min(390px,calc(100vw - 28px));max-height:82vh;overflow:auto;display:none;background:rgba(8,12,18,.96);color:#f5f7ff;border:1px solid #8b5cf6;border-radius:16px;box-shadow:0 0 28px #8b5cf688;font:13px system-ui}
-#modMenu.open{display:block}#modMenu header{position:sticky;top:0;background:#111827;padding:13px 15px;border-bottom:1px solid #ffffff22;display:flex;align-items:center;gap:8px}
-#modMenu header strong{font-size:17px;letter-spacing:1px;background:linear-gradient(90deg,#ff3b8d,#8b5cf6,#22d3ee,#a3e635);background-clip:text;color:transparent}
-#modMenu header small{margin-left:auto;color:#aab3c5}#modMenu .mmBody{padding:12px}
-#modMenu .mmSection{font-weight:800;color:#c4b5fd;margin:12px 0 7px;text-transform:uppercase;letter-spacing:1px}
+#modMenu{position:fixed;z-index:9999;right:22px;top:50%;transform:translateY(-50%);width:min(320px,calc(100vw - 24px));max-height:78vh;overflow:auto;display:none;background:#111827;color:#f5f7ff;border:1px solid #475569;border-radius:10px;box-shadow:0 8px 28px #0008;font:13px system-ui}
+#modMenu.open{display:block}#modMenu header{position:sticky;top:0;background:#1f2937;padding:10px 12px;border-bottom:1px solid #ffffff22;display:flex;align-items:center;gap:8px}
+#modMenu header strong{font-size:15px;letter-spacing:.3px;color:#f8fafc}
+#modMenu header small{margin-left:auto;color:#aab3c5}#modMenu .mmBody{padding:10px}
+#modMenu .mmSection{font-weight:700;color:#cbd5e1;margin:10px 0 5px;text-transform:none;letter-spacing:0}
 #modMenu .mmRow{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:7px 0;border-bottom:1px solid #ffffff12}
-#modMenu button{background:#24203b;border:1px solid #8b5cf6;color:white;border-radius:8px;padding:7px 10px;cursor:pointer}
-#modMenu button.active{background:#6d28d9}#modMenu input[type=range]{width:125px;accent-color:#a78bfa}
-#modMenu input[type=text]{width:115px;min-width:0;background:#111827;color:white;border:1px solid #6d5aa8;border-radius:7px;padding:6px}
+#modMenu button{background:#273449;border:1px solid #64748b;color:white;border-radius:6px;padding:7px 10px;cursor:pointer}
+#modMenu button.active{background:#475569}#modMenu input[type=range]{width:125px;accent-color:#a78bfa}
+#modMenu input[type=text]{width:100px;min-width:0;background:#111820;color:white;border:1px solid #596775;border-radius:6px;padding:6px}
 #modMenu .mmHint{color:#9ca3af;font-size:11px;padding:9px 0}
-#modToast{position:fixed;z-index:10000;left:50%;top:18px;transform:translateX(-50%);display:none;background:#111827;border:1px solid #8b5cf6;border-radius:9px;padding:9px 14px;color:white}
+#modToast{position:fixed;z-index:10000;left:50%;top:12px;transform:translateX(-50%);display:none;background:#202832;border:1px solid #596775;border-radius:8px;padding:8px 12px;color:white}
 </style>
 </head><body>
-<div id="hint" class="card">Press <kbd>E</kbd> to use the computer</div>
 <div id="start"><div><h1>GILLA</h1><p>Click to play</p><p style="opacity:.6;font-size:13px" id="status">Loading model…</p></div></div>
 <div id="pc"><div id="win"><div id="bar"><span>GILLA OS</span><button data-t="p" class="on">Profile</button><button data-t="s">Servers</button><button data-t="g">Settings</button><button id="x">✕</button></div>
 <div id="body">
@@ -65,7 +64,7 @@ const CP=new V3(0,0,-9);
 {const g=new THREE.Group(),mat=c=>new THREE.MeshStandardMaterial({color:c,roughness:.7});
  const desk=new THREE.Mesh(new THREE.BoxGeometry(4,1.2,1.8),mat(0x6b4a2b));desk.position.y=.6;
  const mon=new THREE.Mesh(new THREE.BoxGeometry(2.6,1.7,.2),mat(0x15191f));mon.position.set(0,2.05,-.3);
- const cv=document.createElement('canvas');cv.width=512;cv.height=320;const x=cv.getContext('2d');x.fillStyle='#07130a';x.fillRect(0,0,512,320);x.fillStyle='#6bd33a';x.font='bold 54px monospace';x.textAlign='center';x.fillText('GILLA OS',256,130);x.font='28px monospace';x.fillText('press E',256,200);
+ const cv=document.createElement('canvas');cv.width=512;cv.height=320;const x=cv.getContext('2d');x.fillStyle='#07130a';x.fillRect(0,0,512,320);x.fillStyle='#6bd33a';x.font='bold 54px monospace';x.textAlign='center';x.fillText('GILLA OS',256,130);x.font='28px monospace';x.fillText('walk close + press E',256,200);
  const scr=new THREE.Mesh(new THREE.PlaneGeometry(2.4,1.5),new THREE.MeshBasicMaterial({map:new THREE.CanvasTexture(cv)}));scr.position.set(0,2.05,-.19);scr.rotation.y=Math.PI;
  g.add(desk,mon,scr);g.position.copy(CP);g.rotation.y=Math.PI;g.children.forEach(c=>c.castShadow=true);scene.add(g);blocks.push({x:CP.x,z:CP.z,hw:2.6,hd:1.5});}
 // model
@@ -96,7 +95,7 @@ function mkPlayer(name){const g=new THREE.Group(),rig=new THREE.Group(),u={t:{va
   const x=p.cv.getContext('2d');x.clearRect(0,0,256,64);x.fillStyle='#0009';x.fillRect(0,8,256,48);x.fillStyle='#fff';x.font='bold 30px sans-serif';x.textAlign='center';x.fillText(n,128,44);p.tex.needsUpdate=true;};
  p.setCol=c=>{if(c===p.col)return;p.col=c;if(c){u.t.value.set(c);u.m.value=1;}else u.m.value=0;};scene.add(g);return p;}
 // state
-let me=null,ready=false,cOpen=false,yaw=0,pitch=.35,dist=9,flip=0,sens=.0025,faceAng=0,vy=0,ground0=true,t=0,mL=false,mR=false;const keys={};
+let me=null,ready=false,cOpen=false,yaw=0,pitch=.35,dist=9,sens=.0025,faceAng=0,vy=0,ground0=true,t=0,mL=false,mR=false;const keys={};let jumpQueued=false;
 const prof={name:'Gilla',col:''};try{Object.assign(prof,JSON.parse(localStorage.getItem('gilla')||'{}'));}catch(e){}
 function save(){try{localStorage.setItem('gilla',JSON.stringify(prof));}catch(e){}}
 function applyProf(){if(!me)return;me.setCol(prof.col);me.setName(prof.name);}
@@ -111,9 +110,10 @@ $('sn').oninput=e=>sens=e.target.value*.0005;$('fv').oninput=e=>{camera.fov=+e.t
 function openPC(){if(cOpen)return;cOpen=true;for(const k in keys)keys[k]=false;mL=mR=false;$('pc').style.display='flex';$('start').style.display='none';$('hint').style.display='none';document.exitPointerLock();}
 function closePC(){cOpen=false;$('pc').style.display='none';$('start').style.display='flex';}
 $('x').onclick=closePC;
+// Shared multiplayer protocol: both Normal and Modded use PeerJS IDs gillavr-<roomcode> and the same state packet format.
 // networking (WebRTC via PeerJS, host relays)
 let peer=null,conns=[],hostConn=null,isHost=false;const remotes={},bannedPeers=new Set();
-const ns=s=>{$('ns').textContent=$('st').textContent=s;};
+const ns=s=>{$('st').textContent=s;if($('ns'))$('ns').textContent=s;};
 function rmRemote(k){const r=remotes[k];if(r){scene.remove(r.g);delete remotes[k];}}
 function leave(){try{peer&&peer.destroy();}catch(e){}peer=null;conns=[];hostConn=null;isHost=false;Object.keys(remotes).forEach(rmRemote);ns('Offline');if(typeof refreshAdminPlayers==='function')refreshAdminPlayers();}
 function bcast(d,except){conns.forEach(c=>{if(c.open&&c!==except)try{c.send(d);}catch(e){}});}
@@ -140,7 +140,7 @@ setInterval(()=>{if(!me||!(isHost||(hostConn&&hostConn.open)))return;const s={x:
 
 // === NEXUS-STYLE MOD MENU ===
 let modOpen=false, modSpeed=false, modJump=false, modFly=false, modRGB=false, modNameSpam=false;
-let modESP=false, modBig=false, modSpin=false, modSpeedValue=2.5, modJumpValue=2.2;
+let modESP=false, modBig=false, modSpin=false, modNoclip=false, modLowGrav=false, modSpeedValue=2.5, modJumpValue=2.2;
 let modNameBase='Gilla', modNameIndex=0, modNPCs=[], modLastName=0, modToastTimer=0;
 const modMenu=document.createElement('div');modMenu.id='modMenu';
 modMenu.innerHTML=`<header><strong>GILLA MOD MENU</strong><small>RIGHT SHIFT</small></header>
@@ -150,12 +150,18 @@ modMenu.innerHTML=`<header><strong>GILLA MOD MENU</strong><small>RIGHT SHIFT</sm
  <div class="mmRow"><span>Speed multiplier</span><input id="mSpeedVal" type="range" min="1" max="8" step=".25" value="2.5"><b id="mSpeedTxt">2.5x</b></div>
  <div class="mmRow"><span>Super jump</span><button id="mJump">OFF</button></div>
  <div class="mmRow"><span>Jump power</span><input id="mJumpVal" type="range" min="1" max="5" step=".1" value="2.2"><b id="mJumpTxt">2.2x</b></div>
- <div class="mmRow"><span>Fly mode (WASD + Space/Ctrl)</span><button id="mFly">OFF</button></div>
+ <div class="mmRow"><span>Fly mode (Space/Ctrl)</span><button id="mFly">OFF</button></div>
+  <div class="mmRow"><span>No clip</span><button id="mNoClip">OFF</button></div>
+  <div class="mmRow"><span>Infinite jump</span><button id="mInfJump">OFF</button></div>
+  <div class="mmRow"><span>Low gravity</span><button id="mLowGrav">OFF</button></div>
+ <div class="mmRow"><span>No clip</span><button id="mNoclip">OFF</button></div>
+ <div class="mmRow"><span>Low gravity</span><button id="mLowGrav">OFF</button></div>
+ <div class="mmRow"><span>Teleport to spawn</span><button id="mTeleport">GO</button></div>
  <div class="mmSection">Visuals</div>
  <div class="mmRow"><span>RGB fur cycle</span><button id="mRGB">OFF</button></div>
  <div class="mmRow"><span>Spin character</span><button id="mSpin">OFF</button></div>
  <div class="mmRow"><span>Big character</span><button id="mBig">OFF</button></div>
- <div class="mmRow"><span>Player name tags</span><button id="mTags">ON</button></div>
+ <div class="mmRow"><span>Player name tags</span><button id="mTags">OFF</button></div>
  <div class="mmSection">Player</div>
  <div class="mmRow"><span>Name spam changer</span><button id="mNameSpam">OFF</button></div>
  <div class="mmRow"><span>Name prefix</span><input id="mNameBase" type="text" maxlength="10" value="Gilla"></div>
@@ -163,12 +169,13 @@ modMenu.innerHTML=`<header><strong>GILLA MOD MENU</strong><small>RIGHT SHIFT</sm
  <div class="mmSection">Server Admin · Host only</div>
  <div class="mmRow"><span>Room status</span><b id="mAdminStatus">Not host</b></div>
  <div id="mAdminPlayers" class="mmHint">Host a room to manage players.</div>
- <div class="mmHint">Kick disconnects a player. Ban blocks that PeerJS ID for this host session only; a new ID or new host session can bypass it.</div>
+ <div class="mmHint">Only the room host can kick or ban players. Bans last for this host session.</div>
  <div class="mmSection">World</div>
  <div class="mmRow"><span>Summon NPC</span><button id="mNPC">SPAWN</button></div>
  <div class="mmRow"><span>Clear spawned NPCs</span><button id="mClear">CLEAR</button></div>
  <div class="mmRow"><span>NPC count</span><b id="mNPCCount">0</b></div>
- <div class="mmHint">Local sandbox mods: these effects change your copy of the game. Multiplayer peers may not see every visual effect.</div>
+ <div class="mmRow"><span>Reset all mods</span><button id="mReset">RESET</button></div>
+  <div class="mmHint">Right Shift opens or closes this menu. Mods are local unless they affect your movement state.</div>
 </div>`;
 document.body.appendChild(modMenu);
 const modToast=document.createElement('div');modToast.id='modToast';document.body.appendChild(modToast);
@@ -178,7 +185,7 @@ function refreshAdminPlayers(){
  status.textContent=isHost?'HOSTING':'Not host';
  if(!isHost){list.textContent='Host a room to manage players.';return;}
  if(!conns.length){list.textContent='No other players connected yet.';return;}
- list.innerHTML='';conns.forEach((c,i)=>{const row=document.createElement('div');row.className='mmRow';const label=document.createElement('span');label.textContent='Player '+(i+1)+' · '+c.peer.slice(0,16);const kick=document.createElement('button');kick.textContent='Kick';kick.onclick=()=>{if(!isHost||!c.open)return;try{c.send({t:'kick'});c.close();}catch(e){}drop(c);modNotify('Player kicked');};const ban=document.createElement('button');ban.textContent='Ban';ban.onclick=()=>{if(!isHost||!c.open)return;bannedPeers.add(c.peer);try{c.send({t:'ban'});c.close();}catch(e){}drop(c);modNotify('Player banned for this host session');};row.append(label,kick,ban);list.appendChild(row);});
+ list.innerHTML='';conns.forEach((c,i)=>{const row=document.createElement('div');row.className='mmRow';const label=document.createElement('span');label.textContent='Player '+(i+1)+' · '+c.peer.slice(0,16);const kick=document.createElement('button');kick.textContent='Kick';kick.onclick=()=>{if(!isHost||!c.open)return;try{c.send({t:'kick'});}catch(e){}setTimeout(()=>{try{c.close();}catch(e){}drop(c);},120);modNotify('Player kicked');};const ban=document.createElement('button');ban.textContent='Ban';ban.onclick=()=>{if(!isHost||!c.open)return;bannedPeers.add(c.peer);try{c.send({t:'ban'});}catch(e){}setTimeout(()=>{try{c.close();}catch(e){}drop(c);},120);modNotify('Player banned for this host session');};row.append(label,kick,ban);list.appendChild(row);});
 }
 function modToggle(id,on){const b=$(id);b.textContent=on?'ON':'OFF';b.classList.toggle('active',on);}
 function toggleModMenu(force){modOpen=force===undefined?!modOpen:force;modMenu.classList.toggle('open',modOpen);if(modOpen){for(const k in keys)keys[k]=false;mL=mR=false;document.exitPointerLock();}else if(!cOpen&&start.style.display==='none'){dom.requestPointerLock?.();}}
@@ -187,6 +194,12 @@ function modRandomName(){const words=['Gilla','MONKE','BANANA','SHADOW','VOID','
 $('mSpeed').onclick=()=>{modSpeed=!modSpeed;modToggle('mSpeed',modSpeed);modNotify('Speed boost '+(modSpeed?'enabled':'disabled'));};
 $('mJump').onclick=()=>{modJump=!modJump;modToggle('mJump',modJump);modNotify('Super jump '+(modJump?'enabled':'disabled'));};
 $('mFly').onclick=()=>{modFly=!modFly;modToggle('mFly',modFly);modNotify('Fly mode '+(modFly?'enabled':'disabled'));};
+$('mNoClip').onclick=()=>{modNoClip=!modNoClip;modToggle('mNoClip',modNoClip);modNotify('No clip '+(modNoClip?'enabled':'disabled'));};
+$('mInfJump').onclick=()=>{modInfiniteJump=!modInfiniteJump;modToggle('mInfJump',modInfiniteJump);modNotify('Infinite jump '+(modInfiniteJump?'enabled':'disabled'));};
+$('mLowGrav').onclick=()=>{modLowGravity=!modLowGravity;modToggle('mLowGrav',modLowGravity);modNotify('Low gravity '+(modLowGravity?'enabled':'disabled'));};
+$('mNoclip').onclick=()=>{modNoclip=!modNoclip;modToggle('mNoclip',modNoclip);modNotify('No clip '+(modNoclip?'enabled':'disabled'));};
+$('mLowGrav').onclick=()=>{modLowGrav=!modLowGrav;modToggle('mLowGrav',modLowGrav);modNotify('Low gravity '+(modLowGrav?'enabled':'disabled'));};
+$('mTeleport').onclick=()=>{if(me){me.g.position.set(0,0,0);vy=0;ground0=true;faceAng=0;modNotify('Teleported to spawn');}};
 $('mRGB').onclick=()=>{modRGB=!modRGB;modToggle('mRGB',modRGB);if(!modRGB)applyProf();modNotify('RGB fur '+(modRGB?'enabled':'disabled'));};
 $('mSpin').onclick=()=>{modSpin=!modSpin;modToggle('mSpin',modSpin);};
 $('mBig').onclick=()=>{modBig=!modBig;modToggle('mBig',modBig);if(me)me.g.scale.setScalar(modBig?1.65:1);};
@@ -203,13 +216,14 @@ $('mNPC').onclick=()=>{
  npc.spr.visible=true;modNPCs.push({p:npc,phase:Math.random()*6.28,origin:npc.g.position.clone()});$('mNPCCount').textContent=modNPCs.length;modNotify('NPC spawned');
 };
 $('mClear').onclick=()=>{modNPCs.forEach(n=>scene.remove(n.p.g));modNPCs=[];$('mNPCCount').textContent='0';modNotify('Spawned NPCs cleared');};
+$('mReset').onclick=()=>{modSpeed=modJump=modFly=modRGB=modNameSpam=modESP=modBig=modSpin=modNoClip=modInfiniteJump=modLowGravity=false;modSpinAngle=0;['mSpeed','mJump','mFly','mRGB','mNameSpam','mTags','mBig','mSpin','mNoClip','mInfJump','mLowGrav'].forEach(id=>modToggle(id,false));if(me){me.g.scale.setScalar(1);me.rig.rotation.y=faceAng+(modSpin?t*4:0);applyProf();}modNPCs.forEach(n=>scene.remove(n.p.g));modNPCs=[];$('mNPCCount').textContent='0';modNotify('Mods reset');};
 
 // input
 const dom=renderer.domElement,start=$('start');
 start.onclick=()=>dom.requestPointerLock();
 document.addEventListener('pointerlockchange',()=>{if(cOpen)return;start.style.display=document.pointerLockElement===dom?'none':'flex';});
-addEventListener('keydown',e=>{if(e.code==='ShiftRight'&&!cOpen){e.preventDefault();toggleModMenu();return;}if(modOpen){if(e.code==='Escape'||e.code==='ShiftRight')toggleModMenu(false);return;}if(cOpen){if(e.code==='Escape')closePC();return;}keys[e.code]=true;if(e.code==='KeyF')flip=flip?0:Math.PI;if(e.code==='KeyC'||(e.code==='KeyE'&&near))openPC();if(e.code==='Space')e.preventDefault();});
-addEventListener('keyup',e=>keys[e.code]=false);
+addEventListener('keydown',e=>{if(e.code==='ShiftRight'&&!cOpen){e.preventDefault();toggleModMenu();return;}if(modOpen){if(e.code==='Escape'||e.code==='ShiftRight')toggleModMenu(false);return;}if(cOpen){if(e.code==='Escape')closePC();return;}keys[e.code]=true;if(e.code==='KeyE'&&near)openPC();if(e.code==='Space')e.preventDefault();});
+addEventListener('keyup',e=>{keys[e.code]=false;if(e.code==='Space')jumpQueued=false;});
 addEventListener('mousedown',e=>{if(document.pointerLockElement!==dom)return;if(e.button===0)mL=true;if(e.button===2)mR=true;});
 addEventListener('mouseup',e=>{if(e.button===0)mL=false;if(e.button===2)mR=false;});addEventListener('contextmenu',e=>e.preventDefault());
 addEventListener('mousemove',e=>{if(document.pointerLockElement!==dom)return;yaw-=e.movementX*sens;pitch=Math.max(-.2,Math.min(1.2,pitch+e.movementY*sens));});
@@ -218,21 +232,20 @@ addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updat
 let armL=0,armR=0,near=false;const clock=new THREE.Clock();
 function step(){const dt=Math.min(clock.getDelta(),.05);t+=dt;
  if(ready){const P=me.g;let f=(keys.KeyW?1:0)-(keys.KeyS?1:0),r=(keys.KeyD?1:0)-(keys.KeyA?1:0);const moving=!!(f||r),run=keys.ShiftLeft||keys.ShiftRight,sp=(run?14:7)*(modSpeed?modSpeedValue:1);
-  if(moving){const l=Math.hypot(f,r);f/=l;r/=l;const dx=(-Math.sin(yaw)*f+Math.cos(yaw)*r)*sp*dt,dz=(-Math.cos(yaw)*f-Math.sin(yaw)*r)*sp*dt,ok=(x,z)=>!blocks.some(b=>Math.abs(x-b.x)<b.hw&&Math.abs(z-b.z)<b.hd);
+  if(moving){const l=Math.hypot(f,r);f/=l;r/=l;const dx=(-Math.sin(yaw)*f+Math.cos(yaw)*r)*sp*dt,dz=(-Math.cos(yaw)*f-Math.sin(yaw)*r)*sp*dt,ok=(x,z)=>modNoclip||!blocks.some(b=>Math.abs(x-b.x)<b.hw&&Math.abs(z-b.z)<b.hd);
    if(ok(P.position.x+dx,P.position.z))P.position.x+=dx;if(ok(P.position.x,P.position.z+dz))P.position.z+=dz;
-   let d=Math.atan2(dx,dz)+flip-faceAng;d=Math.atan2(Math.sin(d),Math.cos(d));faceAng+=d*Math.min(1,dt*10);}
+   let d=Math.atan2(dx,dz)-faceAng;d=Math.atan2(Math.sin(d),Math.cos(d));faceAng+=d*Math.min(1,dt*10);}
   if(modFly){if(keys.Space)P.position.y+=18*dt;if(keys.ControlLeft||keys.ControlRight)P.position.y-=18*dt;vy=0;ground0=P.position.y<=0;if(P.position.y<0)P.position.y=0;}
-  else {if(keys.Space&&ground0){vy=9*(modJump?modJumpValue:1);ground0=false;}vy-=24*dt;P.position.y+=vy*dt;if(P.position.y<=0){P.position.y=0;vy=0;ground0=true;}}
+  else {if(keys.Space&&ground0){vy=9*(modJump?modJumpValue:1);ground0=false;}vy-=(modLowGrav?8:24)*dt;P.position.y+=vy*dt;if(P.position.y<=0){P.position.y=0;vy=0;ground0=true;}}
   P.position.x=Math.max(-290,Math.min(290,P.position.x));P.position.z=Math.max(-290,Math.min(290,P.position.z));
   if(modRGB){const rgb=new THREE.Color().setHSL((t*.18)%1,1,.55);me.setCol('#'+rgb.getHexString());}
-  if(modSpin)me.rig.rotation.y+=dt*4;
   if(modNameSpam&&t-modLastName>.22){modLastName=t;modNameIndex++;modSetName((modNameBase+modNameIndex).slice(0,14));}
   if(modNPCs.length){modNPCs.forEach((n,i)=>{n.phase+=dt*.8;n.p.g.position.set(n.origin.x+Math.cos(n.phase+i)*1.8,Math.abs(Math.sin(n.phase*2))*.12,n.origin.z+Math.sin(n.phase+i)*1.8);n.p.rig.rotation.y=-n.phase;});}
 
-  const k=moving&&ground0?1:0,fr=run?13:9,sw=Math.sin(t*fr);me.rig.rotation.y=faceAng;me.rig.position.y=Math.abs(sw)*.18*k;me.rig.rotation.z=sw*.07*k;me.rig.rotation.x=.08*k;
-  const idle=Math.sin(t*2)*.05,air=ground0?0:.6;armL=(sw*(run?1.1:.8))*k+idle+air;armR=-(sw*(run?1.1:.8))*k+idle+air;
+  const k=moving&&ground0?1:0,fr=run?13:9,sw=Math.sin(t*fr);me.rig.rotation.y=faceAng+(modSpin?modSpinAngle:0);me.rig.position.y=Math.abs(sw)*.18*k;me.rig.rotation.z=sw*.07*k;me.rig.rotation.x=.08*k;
+  const idle=Math.sin(t*2)*.05,air=ground0?0:.6;armL=(sw*(run?1.55:1.25))*k+idle+air;armR=-(sw*(run?1.55:1.25))*k+idle+air;
   if(mL)armL=1.1*Math.sin(t*12)+.3;if(mR)armR=1.1*Math.sin(t*12+.0)+.3;me.arm('L',armL);me.arm('R',armR);
-  near=!cOpen&&Math.hypot(P.position.x-CP.x,P.position.z-CP.z)<6;$('hint').style.display=near?'block':'none';
+  near=!cOpen&&Math.hypot(P.position.x-CP.x,P.position.z-CP.z)<6;
   const tx=P.position.x,ty=P.position.y+2,tz=P.position.z;camera.position.set(tx+Math.sin(yaw)*Math.cos(pitch)*dist,ty+Math.sin(pitch)*dist,tz+Math.cos(yaw)*Math.cos(pitch)*dist);camera.lookAt(tx,ty,tz);sun.position.set(tx+40,70,tz+25);sun.target.position.set(tx,0,tz);
   for(const k2 in remotes){const R=remotes[k2],s=R.tx;if(!s)continue;R.g.position.lerp(new V3(s.x,s.y,s.z),Math.min(1,dt*12));let d=s.r-R.rig.rotation.y;d=Math.atan2(Math.sin(d),Math.cos(d));R.rig.rotation.y+=d*Math.min(1,dt*12);R.arm('L',s.l||0);R.arm('R',s.a||0);}}
  renderer.render(scene,camera);requestAnimationFrame(step);}
