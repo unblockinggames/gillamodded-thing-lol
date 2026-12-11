@@ -17,6 +17,11 @@ button,input{font:inherit}button{background:#1f3d27;color:var(--fg);border:1px s
 button.on,button:hover{background:var(--ac);color:#0a1a0d}#body{padding:14px;min-height:230px}.row{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0;align-items:center}
 input[type=text]{background:#08120b;color:var(--fg);border:1px solid #2f5a39;border-radius:8px;padding:6px 10px}
 .sw{width:30px;height:30px;border-radius:8px;border:2px solid #fff3;padding:0}
+
+#myNameBadge{position:fixed;top:14px;right:16px;z-index:9000;padding:8px 13px;border-radius:10px;background:#101820e8;border:1px solid var(--ac);color:white;font-weight:700;pointer-events:none}
+#chatBox{position:fixed;left:14px;bottom:14px;width:min(310px,calc(100vw - 28px));z-index:9001;background:#101820ed;border:1px solid var(--ac);border-radius:11px;padding:9px;color:white;font-size:13px}
+#chatMessages{height:105px;overflow-y:auto;overflow-wrap:anywhere;margin-top:6px}
+#chatInput{box-sizing:border-box;width:100%;margin-top:7px;padding:8px;background:#080d12;color:white;border:1px solid var(--ac);border-radius:7px}
 </style>
 <style>
 #modMenu{position:fixed;z-index:9999;right:22px;top:50%;transform:translateY(-50%);width:min(320px,calc(100vw - 24px));max-height:78vh;overflow:auto;display:none;background:#111827;color:#f5f7ff;border:1px solid #475569;border-radius:10px;box-shadow:0 8px 28px #0008;font:13px system-ui}
@@ -32,6 +37,7 @@ input[type=text]{background:#08120b;color:var(--fg);border:1px solid #2f5a39;bor
 #modToast{position:fixed;z-index:10000;left:50%;top:12px;transform:translateX(-50%);display:none;background:#202832;border:1px solid #596775;border-radius:8px;padding:8px 12px;color:white}
 </style>
 </head><body>
+<div id="myNameBadge">Gilla</div><div id="chatBox"><b>SERVER CHAT</b><div id="chatMessages"></div><input id="chatInput" maxlength="180" placeholder="Message everyone in this room…"></div>
 <div id="start"><div><h1>GILLA</h1><p>Click to play</p><p style="opacity:.6;font-size:13px" id="status">Loading model…</p></div></div>
 <div id="pc"><div id="win"><div id="bar"><span>GILLA OS</span><button data-t="p" class="on">Profile</button><button data-t="s">Servers</button><button data-t="g">Settings</button><button id="x">✕</button></div>
 <div id="body">
@@ -91,7 +97,7 @@ function mkPlayer(name){const g=new THREE.Group(),rig=new THREE.Group(),u={t:{va
  const m=THREE.SkeletonUtils.clone(tpl);m.traverse(o=>{if(o.isMesh){o.frustumCulled=false;o.castShadow=true;o.material=fur(u,/eye/i.test(o.name)||/eye/i.test(o.material&&o.material.name||''));}});rig.add(m);
  const p={g,rig,u,m,bones:{L:m.getObjectByName('upperarm_L'),R:m.getObjectByName('upperarm_R')},name:'',col:'',cv:null};
  p.arm=(sd,a)=>{const b=p.bones[sd],c=cal[sd];if(b&&c)b.quaternion.copy(c.drop).multiply(_q.setFromAxisAngle(AX[c.a],c.s*a));};
- p.setName=n=>{if(n===p.name)return;p.name=n;if(!p.spr){const cv=document.createElement('canvas');cv.width=256;cv.height=64;p.cv=cv;p.tex=new THREE.CanvasTexture(cv);p.spr=new THREE.Sprite(new THREE.SpriteMaterial({map:p.tex,depthTest:false}));p.spr.scale.set(3,.75,1);p.spr.position.y=4;p.spr.renderOrder=9;g.add(p.spr);}
+ p.setName=n=>{if(n===p.name)return;p.name=n;if(!p.spr){const cv=document.createElement('canvas');cv.width=256;cv.height=64;p.cv=cv;p.tex=new THREE.CanvasTexture(cv);p.spr=new THREE.Sprite(new THREE.SpriteMaterial({map:p.tex,depthTest:false}));p.spr.scale.set(2.2,.52,1);p.spr.position.set(0,1.65,.48);p.spr.renderOrder=9;g.add(p.spr);}
   const x=p.cv.getContext('2d');x.clearRect(0,0,256,64);x.fillStyle='#0009';x.fillRect(0,8,256,48);x.fillStyle='#fff';x.font='bold 30px sans-serif';x.textAlign='center';x.fillText(n,128,44);p.tex.needsUpdate=true;};
  p.setCol=c=>{if(c===p.col)return;p.col=c;if(c){u.t.value.set(c);u.m.value=1;}else u.m.value=0;};scene.add(g);return p;}
 // state
@@ -100,47 +106,53 @@ const prof={name:'Gilla',col:''};try{Object.assign(prof,JSON.parse(localStorage.
 function save(){try{localStorage.setItem('gilla',JSON.stringify(prof));}catch(e){}}
 function applyProf(){if(!me)return;me.setCol(prof.col);me.setName(prof.name);}
 try{tpl=build();me=mkPlayer();scene.remove(me.g);me.g.add(new THREE.Object3D());scene.add(me.g);me.g.position.set(0,0,0);ready=true;$('status').textContent='Ready';applyProf();}catch(e){$('status').textContent='Could not read the FBX: '+e.message;console.error(e);}
-if(me&&me.spr)me.spr.visible=false;
+if(me&&me.spr)me.spr.visible=false;if($('myNameBadge'))$('myNameBadge').textContent=prof.name||'Gilla';
 // UI
 const cols=[['Original',''],['Red','#e23b3b'],['Orange','#f08a24'],['Yellow','#f1d12a'],['Blue','#2f7bf0'],['Purple','#8a4be0'],['Pink','#f06cb4'],['Black','#2b2b30'],['White','#f2f2f2']];
 cols.forEach(([n,c])=>{const b=document.createElement('button');b.className='sw';b.title=n;b.style.background=c||'linear-gradient(135deg,#2fa11f,#c8c8c8)';b.onclick=()=>{prof.col=c;save();applyProf();};$('sws').appendChild(b);});
 $('cp').oninput=e=>{prof.col=e.target.value;save();applyProf();};$('nm').value=prof.name;$('nm').oninput=e=>{prof.name=(e.target.value||'Gilla').slice(0,14);save();applyProf();};
 document.querySelectorAll('[data-t]').forEach(b=>b.onclick=()=>{document.querySelectorAll('[data-t]').forEach(x=>x.classList.toggle('on',x===b));['p','s','g'].forEach(k=>$('t'+k).style.display=k===b.dataset.t?'':'none');});
 $('sn').oninput=e=>sens=e.target.value*.0005;$('fv').oninput=e=>{camera.fov=+e.target.value;camera.updateProjectionMatrix();};
-function openPC(){if(cOpen)return;cOpen=true;for(const k in keys)keys[k]=false;mL=mR=false;$('pc').style.display='flex';$('start').style.display='none';$('hint').style.display='none';document.exitPointerLock();}
+function openPC(){if(cOpen)return;cOpen=true;for(const k in keys)keys[k]=false;mL=mR=false;$('pc').style.display='flex';$('start').style.display='none';document.exitPointerLock();}
 function closePC(){cOpen=false;$('pc').style.display='none';$('start').style.display='flex';}
 $('x').onclick=closePC;
 // Shared multiplayer protocol: both Normal and Modded use PeerJS IDs gillavr-<roomcode> and the same state packet format.
-// networking (WebRTC via PeerJS, host relays)
-let peer=null,conns=[],hostConn=null,isHost=false;const remotes={},bannedPeers=new Set();
+// Shared Gilla multiplayer protocol: Normal and Modded use identical room IDs and packets.
+let peer=null,conns=[],hostConn=null,isHost=false;
+const remotes={},bannedPeers=new Set(),lastStates={};
 const ns=s=>{$('st').textContent=s;if($('ns'))$('ns').textContent=s;};
+function chatLine(name,msg){const box=$('chatMessages');if(!box)return;const row=document.createElement('div'),b=document.createElement('b');b.textContent=String(name||'Player').slice(0,14)+': ';row.append(b,document.createTextNode(String(msg||'').slice(0,180)));box.appendChild(row);while(box.children.length>60)box.removeChild(box.firstChild);box.scrollTop=box.scrollHeight;}
+function sendChat(){const input=$('chatInput'),msg=input.value.trim();if(!msg)return;input.value='';const packet={t:'chat',name:prof.name||'Gilla',text:msg};if(isHost){chatLine(packet.name,msg);bcast(packet);}else if(hostConn&&hostConn.open)hostConn.send(packet);else chatLine('SYSTEM','Join a room first.');}
+$('chatInput').addEventListener('keydown',e=>{if(e.target&&e.target.id==='chatInput')return;if(e.key==='Enter'){e.preventDefault();sendChat();}});
+function ownState(){const s={x:+me.g.position.x.toFixed(2),y:+me.g.position.y.toFixed(2),z:+me.g.position.z.toFixed(2),r:+(typeof modSpinAngle!=='undefined'&&modSpin?faceAng+modSpinAngle:faceAng).toFixed(3),c:prof.col,n:prof.name,l:+armL.toFixed(2),a:+armR.toFixed(2),mods:{}};
+ if(typeof modSpin!=='undefined')s.mods={spin:!!modSpin,big:!!modBig,rgb:!!modRGB,fly:!!modFly,noclip:!!modNoclip,lowGrav:!!modLowGrav};
+ return s;}
 function rmRemote(k){const r=remotes[k];if(r){scene.remove(r.g);delete remotes[k];}}
-function leave(){try{peer&&peer.destroy();}catch(e){}peer=null;conns=[];hostConn=null;isHost=false;Object.keys(remotes).forEach(rmRemote);ns('Offline');if(typeof refreshAdminPlayers==='function')refreshAdminPlayers();}
+function applyRemote(k,s){if(!k||!s||!tpl)return;if(peer&&k===peer.id)return;let r=remotes[k];if(!r){r=remotes[k]=mkPlayer();r.g.position.set(s.x||0,s.y||0,s.z||0);}r.tx=s;r.last=performance.now();r.setName(String(s.n||'Gilla').slice(0,14));r.setCol(/^#[0-9a-f]{6}$/i.test(s.c||'')?s.c:'');if(s.mods&&s.mods.big)r.g.scale.setScalar(1.65);else r.g.scale.setScalar(1);if(r.spr)r.spr.visible=true;}
+function leave(){try{if(peer)peer.destroy();}catch(e){}peer=null;conns=[];hostConn=null;isHost=false;Object.keys(remotes).forEach(rmRemote);Object.keys(lastStates).forEach(k=>delete lastStates[k]);ns('Offline');if(typeof refreshAdminPlayers==='function')refreshAdminPlayers();}
 function bcast(d,except){conns.forEach(c=>{if(c.open&&c!==except)try{c.send(d);}catch(e){}});}
 function onData(d,c){if(!d)return;
- if(d.t==='kick'||d.t==='ban'){if(!isHost){ns(d.t==='ban'?'You were banned by the room host':'You were kicked by the room host');setTimeout(()=>leave(),250);}return;}
- if(d.t==='bye'){rmRemote(d.id);return;}
- if(d.t!=='s'||!d.s)return;const k=c?c.peer:d.id;if(!k||(peer&&k===peer.id))return;
- let r=remotes[k];if(!r){if(!tpl)return;r=remotes[k]=mkPlayer();r.tx=d.s;r.g.position.set(d.s.x,d.s.y,d.s.z);}r.tx=d.s;r.last=performance.now();r.setName(String(d.s.n||'Gilla').slice(0,14));r.setCol(/^#[0-9a-f]{6}$/i.test(d.s.c)?d.s.c:'');
- if(c)bcast({t:'s',id:k,s:d.s},c);}
-function drop(c){conns=conns.filter(x=>x!==c);rmRemote(c.peer);bcast({t:'bye',id:c.peer});if(typeof refreshAdminPlayers==='function')refreshAdminPlayers();}
-function room(code,mode){leave();code=code.toLowerCase().replace(/[^a-z0-9]/g,'').slice(0,12);if(!code){ns('Enter a room code');return;}const id='gillavr-'+code;ns('Connecting…');
- const client=()=>{peer=new Peer();peer.on('open',()=>{const c=hostConn=peer.connect(id,{reliable:true,serialization:'json'});c.on('open',()=>ns('Connected to '+code.toUpperCase()));c.on('data',d=>onData(d));c.on('close',()=>{if(peer)leave();ns('Disconnected');});c.on('error',e=>ns('Connection error'));});
-  peer.on('error',e=>ns(e.type==='peer-unavailable'?'No server with that code':'Network error: '+e.type));};
- if(mode==='join'){client();return;}
- peer=new Peer(id);peer.on('open',()=>{isHost=true;ns('Hosting '+code.toUpperCase()+' – keep this tab open');if(typeof refreshAdminPlayers==='function')refreshAdminPlayers();});
- peer.on('connection',c=>{if(bannedPeers.has(c.peer)){c.on('open',()=>{try{c.send({t:'ban'});}catch(e){}c.close();});return;}conns.push(c);c.on('data',d=>onData(d,c));c.on('open',()=>{c.send({t:'welcome'});if(typeof refreshAdminPlayers==='function')refreshAdminPlayers();});c.on('close',()=>drop(c));c.on('error',()=>drop(c));});
- peer.on('error',e=>{if(e.type==='unavailable-id'){if(mode==='auto'){peer.destroy();client();}else ns('That code is taken');}else ns('Network error: '+e.type);});}
+ if(d.t==='kick'||d.t==='ban'){if(!isHost){chatLine('SERVER',d.t==='ban'?'You were banned by the host.':'You were kicked by the host.');ns(d.t==='ban'?'Banned':'Kicked');setTimeout(leave,250);}return;}
+ if(d.t==='snapshot'){(d.players||[]).forEach(p=>{if(p&&p.id&&p.s)applyRemote(p.id,p.s);});return;}
+ if(d.t==='bye'){rmRemote(d.id);delete lastStates[d.id];return;}
+ if(d.t==='chat'){if(isHost&&c){const p={t:'chat',name:String(lastStates[c.peer]?.n||'Player').slice(0,14),text:String(d.text||'').slice(0,180)};chatLine(p.name,p.text);bcast(p,c);}else if(!isHost)chatLine(d.name,d.text);return;}
+ if(d.t!=='state'||!d.s)return;
+ const id=isHost&&c?c.peer:d.id;if(!id)return;lastStates[id]=d.s;applyRemote(id,d.s);if(isHost&&c)bcast({t:'state',id,s:d.s},c);
+}
+function drop(c){conns=conns.filter(x=>x!==c);rmRemote(c.peer);delete lastStates[c.peer];bcast({t:'bye',id:c.peer});if(typeof refreshAdminPlayers==='function')refreshAdminPlayers();}
+function room(code,mode){leave();code=String(code||'').toLowerCase().replace(/[^a-z0-9]/g,'').slice(0,12);if(!code){ns('Enter a room code');return;}const id='gillavr-'+code;ns('Connecting…');
+ const connectClient=()=>{peer=new Peer();peer.on('open',()=>{hostConn=peer.connect(id,{reliable:true,serialization:'json'});hostConn.on('open',()=>{ns('Connected to '+code.toUpperCase());const s=ownState();hostConn.send({t:'state',s});});hostConn.on('data',d=>onData(d));hostConn.on('close',()=>{if(peer){ns('Disconnected');leave();}});hostConn.on('error',()=>ns('Connection error'));});peer.on('error',e=>ns(e.type==='peer-unavailable'?'No server with that code':'Network error: '+e.type));};
+ if(mode==='join'){connectClient();return;}
+ peer=new Peer(id);peer.on('open',()=>{isHost=true;ns('Hosting '+code.toUpperCase()+' — keep this tab open');if(typeof refreshAdminPlayers==='function')refreshAdminPlayers();});
+ peer.on('connection',c=>{if(bannedPeers.has(c.peer)){c.on('open',()=>{try{c.send({t:'ban'});}catch(e){}c.close();});return;}conns.push(c);c.on('data',d=>onData(d,c));c.on('open',()=>{const players=[];const hostId=peer&&peer.id;if(hostId&&me)players.push({id:hostId,s:ownState()});Object.keys(lastStates).forEach(k=>{if(k!==hostId)players.push({id:k,s:lastStates[k]});});c.send({t:'snapshot',players});if(typeof refreshAdminPlayers==='function')refreshAdminPlayers();});c.on('close',()=>drop(c));c.on('error',()=>drop(c));});
+ peer.on('error',e=>{if(e.type==='unavailable-id'){if(mode==='auto'){peer.destroy();connectClient();}else ns('That code is taken');}else ns('Network error: '+e.type);});}
 document.querySelectorAll('[data-r]').forEach(b=>b.onclick=()=>room(b.dataset.r,'auto'));
-$('jn').onclick=()=>room($('rc').value,'join');$('lv').onclick=leave;
-$('mk').onclick=()=>{const c=Math.random().toString(36).slice(2,6);$('rc').value=c;room(c,'host');};
-setInterval(()=>{if(!me||!(isHost||(hostConn&&hostConn.open)))return;const s={x:+me.g.position.x.toFixed(2),y:+me.g.position.y.toFixed(2),z:+me.g.position.z.toFixed(2),r:+faceAng.toFixed(2),c:prof.col,n:prof.name,l:+armL.toFixed(2),a:+armR.toFixed(2)};
- if(isHost)bcast({t:'s',id:'host',s});else hostConn.send({t:'s',s});
- const now=performance.now();for(const k in remotes)if(now-remotes[k].last>6000)rmRemote(k);$('pl').textContent=(Object.keys(remotes).length+1)+' player(s) online';if(typeof refreshAdminPlayers==='function')refreshAdminPlayers();},66);
+$('jn').onclick=()=>room($('rc').value,'join');$('lv').onclick=leave;$('mk').onclick=()=>{const code=Math.random().toString(36).slice(2,6);$('rc').value=code;room(code,'host');};
+setInterval(()=>{if(!me)return;const s=ownState();if(isHost){lastStates[peer?.id||'host']=s;bcast({t:'state',id:peer?.id||'host',s});}else if(hostConn&&hostConn.open)hostConn.send({t:'state',s});const now=performance.now();for(const k in remotes)if(now-remotes[k].last>9000)rmRemote(k);if($('pl')&&(isHost||hostConn&&hostConn.open))$('pl').textContent=(Object.keys(remotes).length+1)+' player(s) online';if($('myNameBadge'))$('myNameBadge').textContent=prof.name||'Gilla';if(typeof refreshAdminPlayers==='function')refreshAdminPlayers();},66);
 
 // === NEXUS-STYLE MOD MENU ===
 let modOpen=false, modSpeed=false, modJump=false, modFly=false, modRGB=false, modNameSpam=false;
-let modESP=false, modBig=false, modSpin=false, modNoclip=false, modLowGrav=false, modSpeedValue=2.5, modJumpValue=2.2;
+let modESP=false, modBig=false, modSpin=false, modNoclip=false, modLowGrav=false, modInfiniteJump=false, modSpinAngle=0, modSpeedValue=2.5, modJumpValue=2.2;
 let modNameBase='Gilla', modNameIndex=0, modNPCs=[], modLastName=0, modToastTimer=0;
 const modMenu=document.createElement('div');modMenu.id='modMenu';
 modMenu.innerHTML=`<header><strong>GILLA MOD MENU</strong><small>RIGHT SHIFT</small></header>
@@ -151,11 +163,9 @@ modMenu.innerHTML=`<header><strong>GILLA MOD MENU</strong><small>RIGHT SHIFT</sm
  <div class="mmRow"><span>Super jump</span><button id="mJump">OFF</button></div>
  <div class="mmRow"><span>Jump power</span><input id="mJumpVal" type="range" min="1" max="5" step=".1" value="2.2"><b id="mJumpTxt">2.2x</b></div>
  <div class="mmRow"><span>Fly mode (Space/Ctrl)</span><button id="mFly">OFF</button></div>
-  <div class="mmRow"><span>No clip</span><button id="mNoClip">OFF</button></div>
   <div class="mmRow"><span>Infinite jump</span><button id="mInfJump">OFF</button></div>
+  <div class="mmRow"><span>No clip</span><button id="mNoclip">OFF</button></div>
   <div class="mmRow"><span>Low gravity</span><button id="mLowGrav">OFF</button></div>
- <div class="mmRow"><span>No clip</span><button id="mNoclip">OFF</button></div>
- <div class="mmRow"><span>Low gravity</span><button id="mLowGrav">OFF</button></div>
  <div class="mmRow"><span>Teleport to spawn</span><button id="mTeleport">GO</button></div>
  <div class="mmSection">Visuals</div>
  <div class="mmRow"><span>RGB fur cycle</span><button id="mRGB">OFF</button></div>
@@ -194,11 +204,10 @@ function modRandomName(){const words=['Gilla','MONKE','BANANA','SHADOW','VOID','
 $('mSpeed').onclick=()=>{modSpeed=!modSpeed;modToggle('mSpeed',modSpeed);modNotify('Speed boost '+(modSpeed?'enabled':'disabled'));};
 $('mJump').onclick=()=>{modJump=!modJump;modToggle('mJump',modJump);modNotify('Super jump '+(modJump?'enabled':'disabled'));};
 $('mFly').onclick=()=>{modFly=!modFly;modToggle('mFly',modFly);modNotify('Fly mode '+(modFly?'enabled':'disabled'));};
-$('mNoClip').onclick=()=>{modNoClip=!modNoClip;modToggle('mNoClip',modNoClip);modNotify('No clip '+(modNoClip?'enabled':'disabled'));};
 $('mInfJump').onclick=()=>{modInfiniteJump=!modInfiniteJump;modToggle('mInfJump',modInfiniteJump);modNotify('Infinite jump '+(modInfiniteJump?'enabled':'disabled'));};
-$('mLowGrav').onclick=()=>{modLowGravity=!modLowGravity;modToggle('mLowGrav',modLowGravity);modNotify('Low gravity '+(modLowGravity?'enabled':'disabled'));};
-$('mNoclip').onclick=()=>{modNoclip=!modNoclip;modToggle('mNoclip',modNoclip);modNotify('No clip '+(modNoclip?'enabled':'disabled'));};
 $('mLowGrav').onclick=()=>{modLowGrav=!modLowGrav;modToggle('mLowGrav',modLowGrav);modNotify('Low gravity '+(modLowGrav?'enabled':'disabled'));};
+$('mNoclip').onclick=()=>{modNoclip=!modNoclip;modToggle('mNoclip',modNoclip);modNotify('No clip '+(modNoclip?'enabled':'disabled'));};
+
 $('mTeleport').onclick=()=>{if(me){me.g.position.set(0,0,0);vy=0;ground0=true;faceAng=0;modNotify('Teleported to spawn');}};
 $('mRGB').onclick=()=>{modRGB=!modRGB;modToggle('mRGB',modRGB);if(!modRGB)applyProf();modNotify('RGB fur '+(modRGB?'enabled':'disabled'));};
 $('mSpin').onclick=()=>{modSpin=!modSpin;modToggle('mSpin',modSpin);};
@@ -216,14 +225,14 @@ $('mNPC').onclick=()=>{
  npc.spr.visible=true;modNPCs.push({p:npc,phase:Math.random()*6.28,origin:npc.g.position.clone()});$('mNPCCount').textContent=modNPCs.length;modNotify('NPC spawned');
 };
 $('mClear').onclick=()=>{modNPCs.forEach(n=>scene.remove(n.p.g));modNPCs=[];$('mNPCCount').textContent='0';modNotify('Spawned NPCs cleared');};
-$('mReset').onclick=()=>{modSpeed=modJump=modFly=modRGB=modNameSpam=modESP=modBig=modSpin=modNoClip=modInfiniteJump=modLowGravity=false;modSpinAngle=0;['mSpeed','mJump','mFly','mRGB','mNameSpam','mTags','mBig','mSpin','mNoClip','mInfJump','mLowGrav'].forEach(id=>modToggle(id,false));if(me){me.g.scale.setScalar(1);me.rig.rotation.y=faceAng+(modSpin?t*4:0);applyProf();}modNPCs.forEach(n=>scene.remove(n.p.g));modNPCs=[];$('mNPCCount').textContent='0';modNotify('Mods reset');};
+$('mReset').onclick=()=>{modSpeed=modJump=modFly=modRGB=modNameSpam=modESP=modBig=modSpin=modNoclip=modInfiniteJump=modLowGrav=false;modSpinAngle=0;['mSpeed','mJump','mFly','mRGB','mNameSpam','mTags','mBig','mSpin','mNoclip','mInfJump','mLowGrav'].forEach(id=>modToggle(id,false));if(me){me.g.scale.setScalar(1);me.rig.rotation.y=faceAng;applyProf();}modNPCs.forEach(n=>scene.remove(n.p.g));modNPCs=[];$('mNPCCount').textContent='0';modNotify('Mods reset');};
 
 // input
 const dom=renderer.domElement,start=$('start');
 start.onclick=()=>dom.requestPointerLock();
 document.addEventListener('pointerlockchange',()=>{if(cOpen)return;start.style.display=document.pointerLockElement===dom?'none':'flex';});
-addEventListener('keydown',e=>{if(e.code==='ShiftRight'&&!cOpen){e.preventDefault();toggleModMenu();return;}if(modOpen){if(e.code==='Escape'||e.code==='ShiftRight')toggleModMenu(false);return;}if(cOpen){if(e.code==='Escape')closePC();return;}keys[e.code]=true;if(e.code==='KeyE'&&near)openPC();if(e.code==='Space')e.preventDefault();});
-addEventListener('keyup',e=>{keys[e.code]=false;if(e.code==='Space')jumpQueued=false;});
+addEventListener('keydown',e=>{if(e.target&&e.target.id==='chatInput')return;if(e.code==='ShiftRight'&&!cOpen){e.preventDefault();toggleModMenu();return;}if(modOpen){if(e.code==='Escape'||e.code==='ShiftRight')toggleModMenu(false);return;}if(cOpen){if(e.code==='Escape')closePC();return;}if(e.code==='Space'){e.preventDefault();if(!keys.Space)jumpQueued=true;}keys[e.code]=true;if(e.code==='KeyE'&&near)openPC();});
+addEventListener('keyup',e=>{keys[e.code]=false;});
 addEventListener('mousedown',e=>{if(document.pointerLockElement!==dom)return;if(e.button===0)mL=true;if(e.button===2)mR=true;});
 addEventListener('mouseup',e=>{if(e.button===0)mL=false;if(e.button===2)mR=false;});addEventListener('contextmenu',e=>e.preventDefault());
 addEventListener('mousemove',e=>{if(document.pointerLockElement!==dom)return;yaw-=e.movementX*sens;pitch=Math.max(-.2,Math.min(1.2,pitch+e.movementY*sens));});
@@ -236,9 +245,10 @@ function step(){const dt=Math.min(clock.getDelta(),.05);t+=dt;
    if(ok(P.position.x+dx,P.position.z))P.position.x+=dx;if(ok(P.position.x,P.position.z+dz))P.position.z+=dz;
    let d=Math.atan2(dx,dz)-faceAng;d=Math.atan2(Math.sin(d),Math.cos(d));faceAng+=d*Math.min(1,dt*10);}
   if(modFly){if(keys.Space)P.position.y+=18*dt;if(keys.ControlLeft||keys.ControlRight)P.position.y-=18*dt;vy=0;ground0=P.position.y<=0;if(P.position.y<0)P.position.y=0;}
-  else {if(keys.Space&&ground0){vy=9*(modJump?modJumpValue:1);ground0=false;}vy-=(modLowGrav?8:24)*dt;P.position.y+=vy*dt;if(P.position.y<=0){P.position.y=0;vy=0;ground0=true;}}
+  else {if(jumpQueued&&(ground0||modInfiniteJump)){vy=9*(modJump?modJumpValue:1);ground0=false;jumpQueued=false;}else if(jumpQueued&&!modInfiniteJump)jumpQueued=false;vy-=(modLowGrav?8:24)*dt;P.position.y+=vy*dt;if(P.position.y<=0){P.position.y=0;vy=0;ground0=true;}}
   P.position.x=Math.max(-290,Math.min(290,P.position.x));P.position.z=Math.max(-290,Math.min(290,P.position.z));
-  if(modRGB){const rgb=new THREE.Color().setHSL((t*.18)%1,1,.55);me.setCol('#'+rgb.getHexString());}
+  if(modSpin)modSpinAngle+=dt*4;
+   if(modRGB){const rgb=new THREE.Color().setHSL((t*.18)%1,1,.55);me.setCol('#'+rgb.getHexString());}
   if(modNameSpam&&t-modLastName>.22){modLastName=t;modNameIndex++;modSetName((modNameBase+modNameIndex).slice(0,14));}
   if(modNPCs.length){modNPCs.forEach((n,i)=>{n.phase+=dt*.8;n.p.g.position.set(n.origin.x+Math.cos(n.phase+i)*1.8,Math.abs(Math.sin(n.phase*2))*.12,n.origin.z+Math.sin(n.phase+i)*1.8);n.p.rig.rotation.y=-n.phase;});}
 
@@ -247,7 +257,7 @@ function step(){const dt=Math.min(clock.getDelta(),.05);t+=dt;
   if(mL)armL=1.1*Math.sin(t*12)+.3;if(mR)armR=1.1*Math.sin(t*12+.0)+.3;me.arm('L',armL);me.arm('R',armR);
   near=!cOpen&&Math.hypot(P.position.x-CP.x,P.position.z-CP.z)<6;
   const tx=P.position.x,ty=P.position.y+2,tz=P.position.z;camera.position.set(tx+Math.sin(yaw)*Math.cos(pitch)*dist,ty+Math.sin(pitch)*dist,tz+Math.cos(yaw)*Math.cos(pitch)*dist);camera.lookAt(tx,ty,tz);sun.position.set(tx+40,70,tz+25);sun.target.position.set(tx,0,tz);
-  for(const k2 in remotes){const R=remotes[k2],s=R.tx;if(!s)continue;R.g.position.lerp(new V3(s.x,s.y,s.z),Math.min(1,dt*12));let d=s.r-R.rig.rotation.y;d=Math.atan2(Math.sin(d),Math.cos(d));R.rig.rotation.y+=d*Math.min(1,dt*12);R.arm('L',s.l||0);R.arm('R',s.a||0);}}
+  for(const k2 in remotes){const R=remotes[k2],s=R.tx;if(!s)continue;R.g.position.lerp(new V3(s.x,s.y,s.z),Math.min(1,dt*12));let d=s.r-R.rig.rotation.y;d=Math.atan2(Math.sin(d),Math.cos(d));R.rig.rotation.y+=d*Math.min(1,dt*12);R.arm('L',s.l||0);R.arm('R',s.a||0);if(s.mods&&s.mods.big)R.g.scale.setScalar(1.65);else R.g.scale.setScalar(1);}}
  renderer.render(scene,camera);requestAnimationFrame(step);}
 step();
 </script></body></html>
